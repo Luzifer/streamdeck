@@ -6,7 +6,7 @@ replace github.com/Luzifer/streamdeck/v2 => ../../
 
 require (
 	github.com/Luzifer/go_helpers/env v0.5.4
-	github.com/Luzifer/rconfig/v2 v2.6.3
+	github.com/Luzifer/rconfig/v2 v2.6.4
 	github.com/Luzifer/streamdeck/v2 v2.0.3
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/golang/freetype v0.0.0-20170609003504-e2365dfdc4a0
@@ -25,7 +25,8 @@ require (
 	github.com/kovidgoyal/imaging v1.9.0 // indirect
 	github.com/kr/text v0.2.0 // indirect
 	github.com/rwcarlsen/goexif v0.0.0-20190401172101-9e8deecbddbd // indirect
-	github.com/spf13/pflag v1.0.10 // indirect
+	github.com/spf13/pflag v1.1.0 // indirect
+	go.yaml.in/yaml/v4 v4.0.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect
 	gopkg.in/validator.v2 v2.0.1 // indirect
 )
