@@ -13,7 +13,10 @@ import (
 	log "github.com/sirupsen/logrus"
 )
 
-const errorDisplayElementType = "color"
+const (
+	errorDisplayElementType = "color"
+	maxColorComponent       = 0xff
+)
 
 type (
 	// Action is implemented by executable StreamDeck actions.
@@ -123,7 +126,7 @@ func CallErrorDisplayElement(ctx context.Context, idx int, dev opts.Runtime) (er
 	}
 
 	attrs, err := config.EncodeAttributes(color.Attrs{
-		RGBA: []int{0xff, 0x0, 0x0, 0xff},
+		RGBA: []int{maxColorComponent, 0, 0, maxColorComponent},
 	})
 	if err != nil {
 		return fmt.Errorf("encoding attributes: %w", err)

@@ -11,6 +11,16 @@ import (
 	"golang.org/x/image/draw"
 )
 
+const (
+	rgbaIndexRed = iota
+	rgbaIndexGreen
+	rgbaIndexBlue
+	rgbaIndexAlpha
+	rgbaComponentCount
+)
+
+const maxColorComponent = 255
+
 // AutoSizeImage scales and pads an image to the requested square size.
 func AutoSizeImage(img image.Image, size int) image.Image {
 	if img.Bounds().Max.X == size && img.Bounds().Max.Y == size {
@@ -34,7 +44,7 @@ func AutoSizeImage(img image.Image, size int) image.Image {
 		}
 	)
 	// Draw black background
-	draw.Copy(dimg, image.Point{}, image.NewUniform(color.RGBA{0x0, 0x0, 0x0, 0xff}), dimg.Bounds(), draw.Src, nil)
+	draw.Copy(dimg, image.Point{}, image.NewUniform(color.Black), dimg.Bounds(), draw.Src, nil)
 	// Copy in image
 	draw.Copy(dimg, pt, img, img.Bounds(), draw.Src, nil)
 
@@ -43,13 +53,13 @@ func AutoSizeImage(img image.Image, size int) image.Image {
 
 // Int4ToRGBA converts four integer color components into an RGBA color.
 func Int4ToRGBA(parts []int) (c color.RGBA, err error) {
-	if len(parts) != 4 { //revive:disable-line:add-constant // single-use count
+	if len(parts) != rgbaComponentCount {
 		return c, fmt.Errorf("color definition needs 4 numbers")
 	}
 
 	var rangeErrors []error
 	for i, v := range parts {
-		if v < 0 || v > 255 { //revive:disable-line:add-constant // single-use boundary
+		if v < 0 || v > maxColorComponent {
 			rangeErrors = append(rangeErrors, fmt.Errorf("color component %d out of bounds 0..255: %d", i, v))
 		}
 	}
@@ -58,5 +68,10 @@ func Int4ToRGBA(parts []int) (c color.RGBA, err error) {
 	}
 
 	//#nosec:G115 // all values are guarded
-	return color.RGBA{uint8(parts[0]), uint8(parts[1]), uint8(parts[2]), uint8(parts[3])}, nil
+	return color.RGBA{
+		R: uint8(parts[rgbaIndexRed]),
+		G: uint8(parts[rgbaIndexGreen]),
+		B: uint8(parts[rgbaIndexBlue]),
+		A: uint8(parts[rgbaIndexAlpha]),
+	}, nil
 }

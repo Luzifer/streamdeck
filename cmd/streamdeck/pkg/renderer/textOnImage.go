@@ -20,7 +20,8 @@ import (
 )
 
 const (
-	displayDPI = 72
+	displayDPI      = 72
+	fixedPointScale = 64 // 26.6 fixed-point numbers use 64 fractional units per pixel
 )
 
 const (
@@ -43,7 +44,7 @@ type (
 func NewTextOnImageRenderer(devs opts.Runtime) *TextOnImageRenderer {
 	// Create new black image in icon size
 	var img draw.Image = image.NewRGBA(image.Rect(0, 0, devs.Deck.IconSize(), devs.Deck.IconSize()))
-	draw.Draw(img, img.Bounds(), image.NewUniform(color.RGBA{0x0, 0x0, 0x0, 0xff}), image.Point{}, draw.Src)
+	draw.Draw(img, img.Bounds(), image.NewUniform(color.Black), image.Point{}, draw.Src)
 
 	return &TextOnImageRenderer{
 		devs: devs,
@@ -112,8 +113,8 @@ func (t *TextOnImageRenderer) DrawCaptionText(text string) error {
 		return fmt.Errorf("loading font: %w", err)
 	}
 
-	var textColor color.Color = color.RGBA{0xff, 0xff, 0xff, 0xff}
-	if cc, err := helpers.Int4ToRGBA(t.devs.Conf.CaptionColor[:]); err == nil && cc.A != 0x0 { //revive:disable-line:add-constant // just a 0 in hex
+	var textColor color.Color = color.White
+	if cc, err := helpers.Int4ToRGBA(t.devs.Conf.CaptionColor[:]); err == nil && cc.A != 0 {
 		textColor = cc
 	}
 
@@ -143,7 +144,7 @@ func (t *TextOnImageRenderer) DrawCaptionText(text string) error {
 func (t TextOnImageRenderer) GetImage() image.Image { return t.img }
 
 func (t *TextOnImageRenderer) drawText(c *freetype.Context, text string, textColor color.Color, fontsize float64, border int, anchor textDrawAnchor) error {
-	c.SetSrc(image.NewUniform(color.RGBA{0x0, 0x0, 0x0, 0x0})) // Transparent for text size guessing
+	c.SetSrc(image.NewUniform(color.Transparent)) // Transparent for text size guessing
 
 	textLines := strings.Split(text, "\n")
 
@@ -161,7 +162,7 @@ func (t *TextOnImageRenderer) drawText(c *freetype.Context, text string, textCol
 			}
 		}
 
-		if int(float64(maxX)/64) > t.devs.Deck.IconSize()-2*border || (int(c.PointToFixed(fontsize)/64))*len(textLines)+(len(textLines)-1)*2 > t.devs.Deck.IconSize()-2*border {
+		if int(float64(maxX)/fixedPointScale) > t.devs.Deck.IconSize()-2*border || int(c.PointToFixed(fontsize)/fixedPointScale)*len(textLines)+(len(textLines)-1)*2 > t.devs.Deck.IconSize()-2*border {
 			fontsize -= 2
 			continue
 		}
@@ -170,7 +171,7 @@ func (t *TextOnImageRenderer) drawText(c *freetype.Context, text string, textCol
 	}
 
 	var (
-		yTotal   = (int(c.PointToFixed(fontsize)/64))*len(textLines) + (len(textLines)-1)*2
+		yTotal   = int(c.PointToFixed(fontsize)/fixedPointScale)*len(textLines) + (len(textLines)-1)*2
 		yLineTop int
 	)
 
@@ -184,7 +185,7 @@ func (t *TextOnImageRenderer) drawText(c *freetype.Context, text string, textCol
 	}
 
 	for _, tl := range textLines {
-		c.SetSrc(image.NewUniform(color.RGBA{0x0, 0x0, 0x0, 0x0})) // Transparent for text size guessing
+		c.SetSrc(image.NewUniform(color.Transparent)) // Transparent for text size guessing
 		ext, err := c.DrawString(tl, freetype.Pt(0, 0))
 		if err != nil {
 			return fmt.Errorf("measuring text: %w", err)
@@ -192,14 +193,14 @@ func (t *TextOnImageRenderer) drawText(c *freetype.Context, text string, textCol
 
 		c.SetSrc(image.NewUniform(textColor))
 
-		xcenter := (float64(t.devs.Deck.IconSize()-2*border) / 2.0) - (float64(int(float64(ext.X)/64)) / 2.0) + float64(border)
-		ylower := yLineTop + int(c.PointToFixed(fontsize)/64)
+		xcenter := (float64(t.devs.Deck.IconSize()-2*border) / 2.0) - (float64(int(float64(ext.X)/fixedPointScale)) / 2.0) + float64(border)
+		ylower := yLineTop + int(c.PointToFixed(fontsize)/fixedPointScale)
 
 		if _, err = c.DrawString(tl, freetype.Pt(int(xcenter), ylower)); err != nil {
 			return fmt.Errorf("drawing text: %w", err)
 		}
 
-		yLineTop += int(c.PointToFixed(fontsize)/64) + 2
+		yLineTop += int(c.PointToFixed(fontsize)/fixedPointScale) + 2
 	}
 
 	return nil

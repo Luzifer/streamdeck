@@ -91,10 +91,10 @@ func (d *deckConfigOriginalV2) FillImage(keyIdx int, img image.Image) error {
 		}
 
 		tbuf := new(bytes.Buffer)
-		tbuf.Write([]byte{0x02, 0x07, byte(keyIdx), last})    //#nosec:G115 // keyIdx is guarded to safe values
-		_ = binary.Write(tbuf, binary.LittleEndian, int16(n)) //#nosec:G115 // guarded to safe values
+		_, _ = tbuf.Write([]byte{0x02, 0x07, byte(keyIdx), last}) //#nosec:G115 // keyIdx is guarded to safe values
+		_ = binary.Write(tbuf, binary.LittleEndian, int16(n))     //#nosec:G115 // guarded to safe values
 		_ = binary.Write(tbuf, binary.LittleEndian, partIndex)
-		tbuf.Write(chunk)
+		_, _ = tbuf.Write(chunk)
 
 		if _, err = d.dev.Write(tbuf.Bytes()); err != nil {
 			return fmt.Errorf("sending image chunk: %w", err)
